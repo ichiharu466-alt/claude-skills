@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transformer論文の要約</title>
+<meta name="claude:search" content="論文「Attention Is All You Need」（Transformer）の日本語要約ページ。要約タブで要点、研究背景、課題、貢献、提案手法、実験設定、結果、限界、結論を読み、用語集タブで専門用語の意味を確かめられる。温かみのある白地に明朝体の見出しを置いた、余白の多い簡素な読み物レイアウトで、論文解説・論文サマリーにあたる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Noto+Serif+JP:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#faf9f5,#1f1e1d);--ink:light-dark(#141413,#f0eee6);--sub:light-dark(#5e5d59,#a8a69e);
+--main:light-dark(#5e5d59,#b8b5ab);--tint:light-dark(#f0eee6,#292826);--acc:light-dark(#b8613f,#d9805f);
+--line:light-dark(#e3e0d6,#3a3936);--mark:light-dark(#efe3d6,#4a3b31);--warn:light-dark(#8a4a35,#d6a08c);--onmain:light-dark(#faf9f5,#1f1e1d);
+--h:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;--b:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.8 var(--b);overflow-x:clip;line-break:strict;overflow-wrap:anywhere}
+h1,h2,h3,.lead,.kpi,.blk,.io,th,td,.bar span,figcaption,.fig>p:first-child{word-break:auto-phrase}
+h1,h2,h3{font-family:var(--h);font-weight:600;line-height:1.4;margin:0 0 .6em;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:500;line-height:1.25}
+h2{font-size:24px;margin-top:0}h3{font-size:18px}
+:is(p,ul,figure,div)+h3{margin-top:2.2em}h2+.src{margin:-.4em 0 1.2em}
+p{margin:0 0 1em}.nb{white-space:nowrap}.eqn{white-space:nowrap;overflow-x:auto}a{color:inherit;text-decoration-color:var(--sub);text-underline-offset:3px}img,svg{max-width:100%}
+.band{padding-block:clamp(48px,7vw,96px);padding-inline:max(5vw,16px)}
+main .band+.band{padding-top:0}
+.wrap{max-width:1080px}.text{max-width:720px}
+.hero{border-bottom:1px solid var(--line)}
+.hero h1{margin-top:.2em}
+.meta{font-size:14px;color:var(--sub);margin-bottom:1.2em}
+.toc{display:flex;gap:20px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14.5px;white-space:nowrap}
+.toc a{flex:none;text-decoration:none;color:var(--ink)}
+.tabs{display:flex;gap:24px;overflow-x:auto;padding-inline:max(5vw,16px);border-bottom:1px solid var(--line)}
+.tabs a{flex:none;display:flex;align-items:center;min-height:48px;text-decoration:none;color:var(--sub);border-bottom:2px solid transparent;font-size:15px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+.term{text-decoration:underline dotted var(--sub);text-underline-offset:4px;color:inherit}
+dl.gl{margin:0}dl.gl dt{font-family:var(--h);font-weight:600;margin-top:1.4em}dl.gl dd{margin:.2em 0 0}
+.ex{display:grid;gap:6px;font-size:15px}
+.ex div{display:grid;grid-template-columns:5em minmax(0,1fr) 4em;gap:10px;align-items:center}
+.ex i{display:block;height:10px;border-radius:5px;background:var(--line)}.ex i s{display:block;height:100%;border-radius:5px;background:var(--main)}
+.ex em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums;color:var(--sub)}
+.lead{margin-bottom:32px}
+.lead strong{background:linear-gradient(transparent 62%,var(--mark) 62%)}
+.lead .say{font-family:var(--h);font-weight:500;font-size:clamp(20px,2.6vw,26px);line-height:1.6;margin:0;text-wrap:pretty}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:16px;margin-bottom:28px}
+.kpi{border-top:1px solid var(--line);padding-top:10px}
+.kpi b{display:block;font-family:var(--h);font-weight:500;font-size:clamp(30px,4vw,40px);line-height:1.1}
+.kpi.hit b{color:var(--ink);background:linear-gradient(transparent 62%,var(--mark) 62%);display:inline}
+.kpi>span{display:block;font-size:14px;color:var(--sub);margin-top:6px}
+.fig{margin:28px 0;overflow-x:auto}
+.fig>p:first-child{margin:0 0 12px;font-weight:700}
+.fig figcaption,.src{font-size:13.5px;line-height:1.7;color:var(--sub);margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}
+.step{border-top:1px solid var(--line);padding-top:10px}
+.step b{display:block;font-family:var(--h)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14.5px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--line)}
+.bar i s{display:block;height:100%;border-radius:7px;background:var(--main);text-decoration:none}
+.bar.hit i s{background:var(--acc)}
+.bar em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}
+.note{background:var(--tint);border-radius:10px;padding:16px 20px;margin:0 0 1em}
+.note h3{font-size:15px;color:var(--sub);margin-bottom:.3em}.note p:last-child{margin-bottom:0}
+.warn h2,.warn h3{color:var(--warn)}
+.tbl{overflow-x:auto;margin:28px 0 0}
+.tbl+.src{margin:12px 0 28px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6}
+th,td{border-bottom:1px solid var(--line);padding:10px 16px 10px 0;text-align:start;vertical-align:top}
+th{border-bottom-color:var(--ink);font-size:14px;white-space:nowrap}td:first-child{white-space:nowrap}
+th{font-family:var(--h)}td.n{text-align:end;font-variant-numeric:tabular-nums}
+.cite{font-size:13.5px;color:var(--sub);border-top:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 4.5em}.bar i{grid-column:1/-1;grid-row:2}
+table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--sub)}}
+</style>
+<style>
+.arch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;align-items:start}
+.stk{border:1px solid var(--main);border-radius:10px;padding:12px}
+.stk h3{font-size:15px;margin:0 0 8px}
+.blk{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:6px;font-size:14px}
+.blk.att{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.io{font-size:13.5px;color:var(--sub);margin:0}
+</style>
+</head><body>
+<header class="band hero"><div class="wrap">
+<p class="meta">NeurIPS 2017（NIPS 2017）・arXiv:1706.03762</p>
+<h1>Attention Is All You Need</h1>
+<p>再帰も畳み込みも使わず、注意機構だけで翻訳モデルを作った論文</p>
+<p class="meta">Ashish Vaswani ほか（Google Brain・Google Research・トロント大学）・<a href="https://arxiv.org/abs/1706.03762">arXivで原文を読む</a></p>
+<p class="meta">分野：機械翻訳・自然言語処理・ニューラルネットワーク</p>
+</div></header>
+<nav class="tabs" aria-label="表示の切り替え"><a href="#summary">要約</a><a href="#glossary">用語集</a></nav>
+
+<div data-tab="summary"><main>
+<section class="band"><div class="wrap">
+<h2>要点</h2>
+<div class="lead"><p class="say">文を一語ずつ順に読む従来の方式をやめ、文全体を一度に見渡す「自己注意」だけで組んだ翻訳モデル Transformer が、<strong>英独翻訳で当時の最高記録を<span class="nb">2 BLEU</span>以上更新し</strong>、学習にかかる計算量も既存手法より小さかった。</p></div>
+<div class="kpis">
+<div class="kpi hit"><b>28.4</b><span>英→独の <a class="term" href="#g-bleu">BLEU</a>（big モデル）。従来最高の26.36を上回る（Table&nbsp;2）</span></div>
+<div class="kpi"><b>41.8</b><span>英→仏の BLEU（big）。単一モデルとして最高（Table&nbsp;2）</span></div>
+<div class="kpi"><b>3.5日</b><span>big の学習時間。<a class="term" href="#g-gpu">GPU</a> <span class="nb">8枚</span>・<span class="nb">1台</span>（5.2節）</span></div>
+</div>
+<figure class="fig">
+<div class="arch">
+<div class="stk"><h3>エンコーダ（6層）</h3><div class="blk att">自己注意（マルチヘッド）</div><div class="blk">全結合層</div></div>
+<div class="stk"><h3>デコーダ（6層）</h3><div class="blk att">自己注意（先の単語は隠す）</div><div class="blk att">エンコーダの出力への注意</div><div class="blk">全結合層</div></div>
+<p class="io">入力文（例：英語）</p><p class="io">ここまでの訳語 → 次の1語を出力</p>
+</div>
+<figcaption>Transformerの全体像。左が入力文を読み取る部分、右が訳文を1語ずつ作る部分。黒い部分が注意機構で、モデルの中心はこれだけで成り立つ（原典 Figure&nbsp;1 を簡略化）</figcaption>
+</figure>
+</div></section>
+
+<section class="band"><div class="wrap text">
+<h2>研究背景</h2>
+<p class="src">原典：1章 Introduction・2章 Background</p>
+<p>機械翻訳のように、ある文（系列）を別の文に変換するタスクでは、<a class="term" href="#g-rnn">RNN</a>（文を一語ずつ順番に読むモデル）や <a class="term" href="#g-lstm">LSTM</a> を使った<a class="term" href="#g-encdec">エンコーダ・デコーダ</a>構成が主流でした。入力文と出力文の対応を学ぶために、注意機構（attention）はすでに RNN と組み合わせて広く使われていました。</p>
+<p>計算を速くするため、<a class="term" href="#g-cnn">CNN</a>（近くの数語ずつをまとめて見るモデル）で RNN を置き換える ByteNet や ConvS2S などの研究も進んでいました。</p>
+</div></section>
+
+<section class="band"><div class="wrap text">
+<h2>課題</h2>
+<p class="src">原典：1章 Introduction・2章 Background</p>
+<p>RNN は前の単語の計算が終わらないと次の単語に進めないため、文の中で計算を同時に進める<a class="term" href="#g-parallel">並列化</a>ができません。文が長くなるほど、またデータが大きくなるほど、学習に時間がかかります。</p>
+<p>CNN は並列化できますが、離れた2つの単語を結びつけるには層を何段も重ねる必要があり、遠い単語同士の関係を学びにくいという問題が残っていました。</p>
+</div></section>
+
+<section class="band"><div class="wrap text">
+<h2>貢献</h2>
+<p class="src">原典：Abstract・1章 Introduction・7章 Conclusion</p>
+<p>著者らが示した貢献は次の3点です。</p>
+<ul>
+<li>再帰も畳み込みも使わず、注意機構だけで組んだ初めての系列変換モデル Transformer を提案した。</li>
+<li>英独・英仏翻訳で当時の最高精度を出し、しかも RNN や CNN を使うモデルより大幅に短い時間で学習できることを示した。</li>
+<li>英語の<a class="term" href="#g-parse">構文解析</a>にもほぼそのまま適用でき、翻訳以外のタスクにも使えることを示した。</li>
+</ul>
+</div></section>
+
+<section class="band"><div class="wrap text">
+<h2>提案手法</h2>
+<p class="src">原典：3章 Model Architecture・4章 Why Self-Attention</p>
+<p>Transformer は、入力文を読み取るエンコーダと訳文を1語ずつ作るデコーダを、それぞれ6層重ねた構成です（全体像は要点の図）。中心となるのは<a class="term" href="#g-attn">自己注意</a>で、文中の各単語が同じ文のほかのすべての単語を見て、どれがどれだけ関係するかを重みとして決めます。</p>
+<figure class="fig">
+<p>「猫 が 魚 を 食べた」で、「食べた」が各単語に向ける重み</p>
+<div class="ex" id="ex"></div>
+<figcaption>説明用の例で、論文の値ではない。「食べた」は、誰が（猫）・何を（魚）にあたる語に大きな重みを置き、その情報を取り込む。</figcaption>
+</figure>
+<p>重みの計算には、各単語から作る <a class="term" href="#g-qkv">Query・Key・Value</a> という3種類のベクトルを使います。Query（何を探しているか）と Key（自分は何の単語か）の近さで重みを決め、その重みで Value（渡す中身）を混ぜ合わせます。式にすると次の<span class="nb">1本</span>です。</p>
+<p class="eqn">Attention(Q, K, V) = <a class="term" href="#g-softmax">softmax</a>(QKᵀ / √d<sub>k</sub>) V</p>
+<p class="src">QKᵀ は Query と Key の近さ、√d<sub>k</sub> で割るのは値が大きくなりすぎて学習が進まなくなるのを防ぐため、softmax は近さを合計1の重みに直す計算。</p>
+<p>この計算を8組並べて同時に行い（<a class="term" href="#g-multi">マルチヘッド注意</a>）、違う種類の単語間の関係を捉えます。自己注意だけでは語順が分からないので、各単語に「何番目か」を表す<a class="term" href="#g-pos">位置エンコーディング</a>を足します。</p>
+<h3>なぜ自己注意を選んだか</h3>
+<p>著者らは、1層あたりの計算量、同時に進められる計算の多さ、離れた単語をつなぐ段数の3点で、自己注意を RNN・CNN と比べています。</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>方式</th><th>1層の計算量</th><th>順番に待つ計算</th><th>離れた2語をつなぐ段数</th></tr></thead>
+<tbody>
+<tr><td>自己注意（本論文）</td><td>O(n²·d)</td><td>なし（O(1)）</td><td>1段（O(1)）</td></tr>
+<tr><td>RNN</td><td>O(n·d²)</td><td>文の長さ分（O(n)）</td><td>文の長さ分（O(n)）</td></tr>
+<tr><td>CNN</td><td>O(k·n·d²)</td><td>なし（O(1)）</td><td>O(log<sub>k</sub> n)</td></tr>
+</tbody></table></div>
+<p class="src">n は文の単語数、d は単語を表すベクトルの長さ、k は CNN が一度に見る幅。O(…) は量の増え方の目安。右の2列は小さいほど並列化しやすく、遠い単語の関係を学びやすい（Table&nbsp;1）。</p>
+</div></section>
+
+<section class="band"><div class="wrap text">
+<h2>実験設定</h2>
+<p class="src">原典：5章 Training</p>
+<div class="tbl"><table>
+<thead><tr><th>項目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>データ</td><td>WMT 2014 英→独（<span class="nb">約450万文対</span>、語彙 約37,000）、英→仏（<span class="nb">約3,600万文</span>、語彙 32,000）</td></tr>
+<tr><td>モデル</td><td>base（<span class="nb">約6,500万</span><a class="term" href="#g-param">パラメータ</a>）と big（<span class="nb">約2億1,300万</span>）（Table&nbsp;3）</td></tr>
+<tr><td>計算機</td><td><a class="term" href="#g-gpu">GPU</a>（P100）<span class="nb">8枚</span>の1台</td></tr>
+<tr><td>学習時間</td><td>base は10万ステップで約12時間、big は30万ステップで3.5日</td></tr>
+<tr><td>最適化</td><td><a class="term" href="#g-adam">Adam</a>。学習率は最初の4,000ステップで上げ（<a class="term" href="#g-warmup">ウォームアップ</a>）、その後ゆっくり下げる</td></tr>
+<tr><td>過学習対策</td><td><a class="term" href="#g-dropout">ドロップアウト</a>（base は 0.1）と<a class="term" href="#g-ls">ラベル平滑化</a>（0.1）</td></tr>
+</tbody></table></div>
+<p class="src">ラベル平滑化はモデルの確信度を下げるため perplexity（予測の迷い具合）は悪くなるが、BLEU は上がったと報告されている（5.4節）。</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="text">
+<h2>結果</h2>
+<p class="src">原典：6章 Results</p>
+<h3>機械翻訳</h3>
+<p>評価には <a class="term" href="#g-bleu">BLEU</a> を使い、比較対象には複数モデルを組み合わせる<a class="term" href="#g-ensemble">アンサンブル</a>を含む当時の最良手法が入っています。英独・英仏の両方で当時の最高精度を出しました。</p>
+</div>
+<figure class="fig">
+<p>英→独の BLEU（newstest2014、Table&nbsp;2）</p>
+<div class="bars" id="bars"></div>
+<figcaption>棒の長さは BLEU 0〜30 の範囲。赤土色が本論文の big モデル。単一モデルの Transformer が、アンサンブルを含むすべての既存手法を上回った。</figcaption>
+</figure>
+<div class="text">
+<p>学習の計算量（<a class="term" href="#g-flops">FLOPs</a>）も小さく、base モデルは 3.3×10¹⁸ で、英独で比べたどの既存手法よりも少ない値です。big モデル（2.3×10¹⁹）でも、英仏で比べると ConvS2S のアンサンブル（1.2×10²¹）の約50分の1です（Table&nbsp;2）。英→仏の big は BLEU 41.8 で、単一モデルとして最高でした。</p>
+<h3>モデルの変更による影響</h3>
+<p>base モデルの一部を変えて英独の開発データで比べると、注意の組（ヘッド）を1つにすると最良の設定より BLEU が0.9下がり、多すぎても下がりました。Key の次元を小さくすると精度が落ち、モデルを大きくするほど良く、ドロップアウトは<a class="term" href="#g-overfit">過学習</a>を防ぐのに大きく効きました。位置エンコーディングを学習で求める方式に変えても、結果はほぼ同じでした（Table&nbsp;3）。</p>
+<h3>英語の構文解析</h3>
+<p>タスク専用の調整をほとんどせずに、<a class="term" href="#g-f1">F1</a> 91.3（正解付きデータのみで学習）、92.7（<a class="term" href="#g-semi">半教師あり</a>）を出し、既存手法の多くを上回りました（Table&nbsp;4）。</p>
+</div>
+</div></section>
+
+<section class="band warn"><div class="wrap text">
+<h2>限界と今後の課題</h2>
+<p class="src">原典：7章 Conclusion ほか</p>
+<p>自己注意の計算量は文の長さの2乗で増えるため、とても長い入力では重くなります。著者らは、近くの単語だけに注意を限る方法を今後の課題に挙げています。テキスト以外（画像・音声・動画）への応用や、出力の生成を一語ずつ順番に行わずに済むようにすることも今後の課題とされています。</p>
+<p>構文解析では、半教師ありの最良手法（93.3）には届いていません（Table&nbsp;4）。また BLEU は自動評価の近似で、人による訳文の評価は本文に記載がありません。</p>
+</div></section>
+
+<section class="band"><div class="wrap text">
+<h2>結論</h2>
+<p class="src">原典：7章 Conclusion</p>
+<p>Transformer は、注意機構だけで組んだ初めての系列変換モデルです。エンコーダ・デコーダでよく使われていた再帰層をマルチヘッド自己注意で置き換え、RNN や CNN を使うモデルより大幅に速く学習でき、英独・英仏翻訳で当時の最高精度を出しました。</p>
+</div></section>
+
+<section class="band"><div class="wrap text">
+<h2>考察メモ</h2>
+<div class="note"><h3>要約者の解釈</h3><p>翻訳精度の向上以上に影響が大きかったのは、並列に学習できる汎用の部品を示したことだと思います。のちの BERT や GPT などの大規模言語モデルはこの構造を土台にしており、著者らが課題に挙げた画像・音声への拡張や長い入力の効率化は、その後の研究の大きな流れになりました。</p></div>
+</div></section>
+</main>
+
+<footer class="band cite"><div class="wrap text">
+<h3>引用情報</h3>
+<p>Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). Attention Is All You Need. <i>Advances in Neural Information Processing Systems 30</i>. <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a></p>
+<p>数値は arXiv 版（v7）の Table&nbsp;1〜4 と 5.2 節によります。</p>
+</div></footer>
+</div>
+
+<div data-tab="glossary" hidden><section class="band"><div class="wrap text">
+<h2>用語集</h2>
+<p class="meta">要約に出てくる専門用語の説明です。</p>
+<dl class="gl">
+<dt id="g-rnn">RNN（再帰型ニューラルネットワーク）</dt><dd>文を先頭から一語ずつ順番に読み、前の単語までの情報を次へ引き継いでいくモデル。順番に処理するので速くしにくい。</dd>
+<dt id="g-lstm">LSTM</dt><dd>RNNの一種で、長い文でも前のほうの情報を忘れにくくする工夫を入れたもの。</dd>
+<dt id="g-cnn">CNN（畳み込みニューラルネットワーク）</dt><dd>近くにある数語ずつをまとめて見るモデル。遠くの単語同士を結びつけるには層を何段も重ねる必要がある。</dd>
+<dt id="g-encdec">エンコーダ・デコーダ</dt><dd>入力文を数値の表現に変換する部分（エンコーダ）と、その表現から訳文を一語ずつ作る部分（デコーダ）に分けた構成。</dd>
+<dt id="g-parallel">並列化</dt><dd>複数の計算を同時に進めること。GPUはこれが得意なので、並列化できるモデルほど速く学習できる。</dd>
+<dt id="g-attn">自己注意（self-attention）</dt><dd>文中の各単語が、同じ文のほかのすべての単語を見て、どれがどれだけ関係するかを数値（重み）で決める仕組み。</dd>
+<dt id="g-qkv">Query・Key・Value</dt><dd>自己注意で使う3種類のベクトル。Query は「何を探しているか」、Key は「自分は何についての単語か」、Value は「渡す中身」。Query と Key の近さで重みを決め、Value を混ぜ合わせる。</dd>
+<dt id="g-softmax">softmax</dt><dd>いくつかの数値を、合計が1になる0〜1の重みに変換する計算。大きい値ほど大きな重みになる。</dd>
+<dt id="g-multi">マルチヘッド注意</dt><dd>自己注意を複数組（このモデルでは8組）並べて同時に計算すること。組ごとに文法上の関係や意味の関係など、違う種類の結びつきを捉えられる。</dd>
+<dt id="g-pos">位置エンコーディング</dt><dd>自己注意だけでは単語の順番が分からないため、各単語に「何番目か」を表す数値パターン（sin・cosの波）を足しておく工夫。</dd>
+<dt id="g-adam">Adam</dt><dd>学習でモデルの数値をどれだけ動かすかを、過去の動きをもとに自動で調整する方法。広く使われている。</dd>
+<dt id="g-warmup">ウォームアップ</dt><dd>学習の最初は動かす幅（学習率）を小さくしておき、少しずつ大きくする工夫。学習の初めに不安定になるのを防ぐ。</dd>
+<dt id="g-dropout">ドロップアウト</dt><dd>学習中にモデルの一部をランダムに休ませる工夫。特定の部分に頼りすぎるのを防ぎ、過学習を減らす。</dd>
+<dt id="g-ls">ラベル平滑化</dt><dd>正解を「100%これ」ではなく「ほぼこれ」として教える工夫。モデルが自信を持ちすぎるのを防ぐ。</dd>
+<dt id="g-overfit">過学習</dt><dd>学習に使ったデータには強いが、新しいデータでは性能が落ちる状態。</dd>
+<dt id="g-bleu">BLEU</dt><dd>機械翻訳の自動評価指標。機械の訳が人の訳とどれだけ同じ語の並びを含むかを測り、0〜100で表す。高いほど良い。</dd>
+<dt id="g-ensemble">アンサンブル</dt><dd>複数のモデルを学習させ、その予測を合わせて答えを出す方法。精度は上がりやすいが、計算は何倍もかかる。</dd>
+<dt id="g-flops">FLOPs</dt><dd>計算の回数（浮動小数点演算の回数）。学習にかかった計算量の目安として使う。</dd>
+<dt id="g-param">パラメータ</dt><dd>学習によって調整されるモデル内部の数値。数が多いほどモデルが大きい。</dd>
+<dt id="g-parse">構文解析</dt><dd>文を主語・述語などの文法的なまとまりに分け、その木構造を求めるタスク。</dd>
+<dt id="g-f1">F1</dt><dd>正しく当てた割合（適合率）と取りこぼさなかった割合（再現率）をまとめた評価値。100に近いほど良い。</dd>
+<dt id="g-semi">半教師あり学習</dt><dd>人が正解を付けたデータに加えて、正解のないデータも学習に使う方法。</dd>
+<dt id="g-gpu">GPU（P100）</dt><dd>大量の計算を同時にこなせる計算用の装置。P100 はNVIDIA製の当時の機種。</dd>
+</dl>
+</div></section></div>
+
+<script>{
+const rows=[["ByteNet","23.75"],["GNMT + RL","24.6"],["ConvS2S","25.16"],["MoE","26.03"],["GNMT + RL（アンサンブル）","26.30"],["ConvS2S（アンサンブル）","26.36"],["Transformer base","27.3"],["Transformer big","28.4",1]];
+document.getElementById('bars').innerHTML=rows.map(([n,v,h])=>`<div class="bar${h?' hit':''}"><span>${n}</span><i><s style="width:${(v/30*100).toFixed(1)}%"></s></i><em>${v}</em></div>`).join('');
+const ex=[["猫",0.35],["が",0.05],["魚",0.40],["を",0.05],["食べた",0.15]];
+document.getElementById('ex').innerHTML=ex.map(([w,v])=>`<div><span>${w}</span><i><s style="width:${v*100}%"></s></i><em>${v.toFixed(2)}</em></div>`).join('');
+}</script>
+<script>{
+const show=()=>{const h=location.hash.slice(1),t=h==='glossary'||h.startsWith('g-')?'glossary':'summary';
+document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
+document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash.slice(1)===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+const el=h&&document.getElementById(h);if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
+addEventListener('hashchange',show);show();
+}</script>
+<script>{for(const t of document.querySelectorAll("table.stack")){const h=[...t.rows[0].cells].map(c=>c.textContent);for(const r of [...t.rows].slice(1))[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||"")}}</script>
+</body></html>

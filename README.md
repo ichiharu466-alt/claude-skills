@@ -1,0 +1,23 @@
+# claude-skills
+
+Claude 用の自作スキルを保管するリポジトリです。
+
+## スキル一覧
+
+| スキル | 内容 |
+|---|---|
+| [artifact-design](skills/artifact-design/SKILL.md) | 論文要約・レポートなどの読み物 Artifact を、統一したシンプルなデザインで作るためのデザインシステム。論文要約の型、共通CSS、AIっぽさを避ける禁止事項、公開前チェックリストを含む。 |
+
+## 使い方
+
+1. `skills/<スキル名>/SKILL.md` の内容を、claude.ai の「スキル」に新しいスキルとして登録する（または Claude にこのファイルからスキルを提案してもらう）。
+2. 各スキルの `examples/` に、そのスキルで作った見本があります。
+
+## フォルダ構成
+
+```
+skills/
+  artifact-design/
+    SKILL.md                                  スキル本体
+    examples/paper-summary-transformer.html   見本（Attention Is All You Need の要約）
+```
