@@ -259,10 +259,11 @@ const ex=[["猫",0.35],["が",0.05],["魚",0.40],["を",0.05],["食べた",0.15]
 document.getElementById('ex').innerHTML=ex.map(([w,v])=>`<div><span>${w}</span><i><s style="width:${v*100}%"></s></i><em>${v.toFixed(2)}</em></div>`).join('');
 }</script>
 <script>{
-const show=()=>{const h=location.hash.slice(1),t=h==='glossary'||h.startsWith('g-')?'glossary':'summary';
+const show=()=>{const h=location.hash.slice(1),el=h&&document.getElementById(h),
+tab=document.querySelector(`[data-tab="${CSS.escape(h)}"]`)||el?.closest('[data-tab]')||document.querySelector('[data-tab]'),t=tab.dataset.tab;
 document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
 document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash.slice(1)===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-const el=h&&document.getElementById(h);if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
+if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
 addEventListener('hashchange',show);show();
 }</script>
 <script>{for(const t of document.querySelectorAll("table.stack")){const h=[...t.rows[0].cells].map(c=>c.textContent);for(const r of [...t.rows].slice(1))[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||"")}}</script>

@@ -58,7 +58,14 @@ description: 論文要約・レポート・解説などの読み物Artifactを�
 - 1セクション1メッセージ。段落は3〜4文まで。箇条書きは1階層まで。
 - 表の列見出しは平易な言葉にし、専門的な列名には見出しの下か表の直後に一言の説明を添える。
 - **分かりにくい単語は必ず説明する。** 読み手は専門外の人と想定する。専門用語・略語は、初めて出たところで括弧か短い一文で意味を言う（例：「BLEU（機械翻訳の自動評価指標。高いほど人の訳に近い）」）。2回目以降は説明しない。
-- 用語が5語以上になるときは、**「用語集」タブ**を作り、本文の用語から `.term` リンクで飛べるようにする。資料・データ表など、本文の流れを止める補足も別タブにしてよい。タブは「要約」を最初にして、3つまで。
+- 用語が5語以上になるときは、**「用語集」タブ**を作り、本文の用語から `.term` リンクで飛べるようにする。
+- **タブの使い方（深掘りはタブを分ける）**
+  - 最初に作るときは「要約」タブだけにする（用語が多ければ「用語集」タブも）。
+  - あとから特定の手法・トピックの深掘りを頼まれたら、**要約タブには情報を足さない**。深掘りした手法・トピックごとに新しいタブを1つ作り、そこに書く（例：「自己注意の詳細」「位置エンコーディング」「アブレーション実験」）。要約タブの本文・図・数字は変えない。
+  - 同じ手法をさらに深掘りするときは、新しいタブを増やさずにその手法のタブに追記する。別の手法なら別のタブにする。
+  - タブの並びは「要約」→ 深掘りタブ（作った順）→「用語集」。タブ名は手法・トピックの名前を短く（2〜10字程度）。数が増えたらタブの行は横スクロールになる（共通CSSで設定済み）。
+  - 深掘りタブの中身：最初に一言の要点、その下に `<p class="src">原典：3.2節 Attention</p>` のように対応する原典の箇所、続けて説明。図・表・用語説明・囲み・AIっぽさのルールは要約タブと同じ。深掘りで新しく出た用語は用語集タブに追加する。
+  - 既存ページに深掘りタブを足すときは、共通CSSと見た目はそのままにし、`<nav class="tabs">` にリンクを1つ、本文に `<div data-tab="名前" hidden>` を1つ足すだけにする。
 - 数式は核心の1本まで。囲みに入れず、`<p class="eqn">` で1行に置く（途中で折り返さず、狭い画面では横にスクロール）。
 - 数字・事実は原典にあるものだけ。原典の図表番号（例：Fig.3、Table 2）を数字の横に添える。
 - 要約者の解釈・意見は「考察メモ」部品に分け、原典の主張と混ぜない。
@@ -186,19 +193,22 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
 <div class="note"><h3>考察メモ（要約者）</h3><p>…</p></div>
 ```
 
-タブ（ページ内で切り替え。URLの #名前 で開くタブを決める）：
+タブ（ページ内で切り替え。URLの #名前 で開くタブを決める。名前は英数字とハイフン。深掘りタブも同じ形で足す）：
 
 ```html
-<nav class="tabs" aria-label="表示の切り替え"><a href="#summary">要約</a><a href="#glossary">用語集</a></nav>
+<nav class="tabs" aria-label="表示の切り替え"><a href="#summary">要約</a><a href="#self-attention">自己注意の詳細</a><a href="#glossary">用語集</a></nav>
 <div data-tab="summary">…本文…</div>
+<div data-tab="self-attention" hidden><section class="band"><div class="wrap text"><h2>自己注意の詳細</h2>
+<p class="src">原典：3.2節 Attention</p>…</div></section></div>
 <div data-tab="glossary" hidden><section class="band"><div class="wrap text"><h2>用語集</h2>
 <dl class="gl"><dt id="g-bleu">BLEU</dt><dd>説明…</dd></dl></div></section></div>
 <!-- 本文中の用語：<a class="term" href="#g-bleu">BLEU</a> -->
 <script>{
-const show=()=>{const h=location.hash.slice(1),t=h==='glossary'||h.startsWith('g-')?'glossary':'summary';
+const show=()=>{const h=location.hash.slice(1),el=h&&document.getElementById(h),
+tab=document.querySelector(`[data-tab="${CSS.escape(h)}"]`)||el?.closest('[data-tab]')||document.querySelector('[data-tab]'),t=tab.dataset.tab;
 document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
 document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash.slice(1)===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-const el=h&&document.getElementById(h);if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
+if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
 addEventListener('hashchange',show);show();
 }</script>
 ```
@@ -224,7 +234,7 @@ addEventListener('hashchange',show);show();
 上から次の順。見出しは下の太字の言葉をそのまま使い、論文の一般的な書き方（背景 → 課題 → 貢献 → 手法 → 実験 → 結果 → 結論）にそろえる。書く前に原典の章立て（目次）を確認し、各見出しの直下に `<p class="src">原典：3章 Model Architecture</p>` のように対応する章を書く。原典に該当する内容がない節は省く（作らない）。仕組みを示す構造図には `.arch`／`.stk`／`.blk`（`.att` で強調ブロック）を使う。
 
 1. **冒頭** `.hero`（白地、下に罫線1本）：論文タイトル（原題。和訳は下に小さく）、著者（3名超は「筆頭著者 ほか」）、掲載誌/会議・年、DOI/arXivリンク、分野（2〜4語を「・」でつないだ1行の文字）。
-2. **タブ** `.tabs`（用語集などが必要なとき）。タブを使うときは目次 `.toc` は置かない。
+2. **タブ** `.tabs`（用語集が必要なとき、または深掘りタブを足したとき。§2「タブの使い方」）。タブを使うときは目次 `.toc` は置かない。
 3. **要点**（最初の画面）：`.lead` に一言結論（何を・どうやって・どれだけ良くなったか）、`.kpis` に主要な数字2〜3個（各に図表番号）、`.fig` に全体像の図1枚。
 4. **研究背景**：その分野で当時何が主流で、どんな研究が進んでいたか。原典の Introduction・Background／Related Work に対応。
 5. **課題**：既存手法の何が問題だったか。背景と混ぜず、「何が足りないのか」だけを書く。
@@ -263,6 +273,7 @@ addEventListener('hashchange',show);show();
 - [ ] §2.5 のAIっぽさに当てはまる箇所がない（装飾・大げさな言葉・決まり文句・繰り返しのまとめ・出典のない数字）
 - [ ] 派手な色がない（グレー系＋差し色1か所のみ）／マーカー `--mark` の使用が1〜2か所
 - [ ] 要約者の意見が `.note` に分かれている
+- [ ] 深掘りの内容が要約タブに混ざらず、手法・トピックごとのタブに分かれている
 - [ ] 400px幅で横スクロールが出ない（表・図は個別に横スクロール）
 - [ ] 720pxと400pxの両方で、中央揃え・単語の途中での改行・1〜2文字だけの最終行・不揃いな間隔がない（スクリーンショットで実際に確認する）
 - [ ] ライト・ダーク両方で読める（トークン以外の色を直書きしていない）
