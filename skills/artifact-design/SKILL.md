@@ -130,7 +130,11 @@ main .band+.band{padding-top:0}
 .tabs a{flex:none;display:flex;align-items:center;min-height:48px;text-decoration:none;color:var(--sub);border-bottom:2px solid transparent;font-size:15px}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 .term{text-decoration:underline dotted var(--sub);text-underline-offset:4px;color:inherit}
-dl.gl{margin:0}dl.gl dt{font-family:var(--h);font-weight:600;margin-top:1.4em}dl.gl dd{margin:.2em 0 0}
+.gl details{border-bottom:1px solid var(--line)}.gl details:first-of-type{border-top:1px solid var(--line)}
+.gl summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;padding:10px 0;cursor:pointer;list-style:none;font-family:var(--h);font-weight:600}
+.gl summary::-webkit-details-marker{display:none}.gl summary::after{content:"＋";flex:none;color:var(--sub);font-family:var(--b);font-weight:400}
+.gl details[open] summary::after{content:"－"}.gl details p{margin:0 0 14px}
+.gl-all{font:inherit;font-size:14px;color:var(--sub);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ex{display:grid;gap:6px;font-size:15px}
 .ex div{display:grid;grid-template-columns:5em minmax(0,1fr) 4em;gap:10px;align-items:center}
 .ex i{display:block;height:10px;border-radius:5px;background:var(--line)}.ex i s{display:block;height:100%;border-radius:5px;background:var(--main)}
@@ -201,15 +205,17 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
 <div data-tab="self-attention" hidden><section class="band"><div class="wrap text"><h2>自己注意の詳細</h2>
 <p class="src">原典：3.2節 Attention</p>…</div></section></div>
 <div data-tab="glossary" hidden><section class="band"><div class="wrap text"><h2>用語集</h2>
-<dl class="gl"><dt id="g-bleu">BLEU</dt><dd>説明…</dd></dl></div></section></div>
+<button class="gl-all" type="button" id="gl-all">すべて開く</button>
+<div class="gl"><details id="g-bleu"><summary>BLEU</summary><p>説明…</p></details>…</div></div></section></div>
 <!-- 本文中の用語：<a class="term" href="#g-bleu">BLEU</a> -->
 <script>{
 const show=()=>{const h=location.hash.slice(1),el=h&&document.getElementById(h),
 tab=document.querySelector(`[data-tab="${CSS.escape(h)}"]`)||el?.closest('[data-tab]')||document.querySelector('[data-tab]'),t=tab.dataset.tab;
 document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
 document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash.slice(1)===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
+if(el?.tagName==='DETAILS')el.open=true;if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
 addEventListener('hashchange',show);show();
+const b=document.getElementById('gl-all');b?.addEventListener('click',()=>{const d=[...document.querySelectorAll('.gl details')],o=d.some(x=>!x.open);d.forEach(x=>x.open=o);b.textContent=o?'すべて閉じる':'すべて開く'});
 }</script>
 ```
 
@@ -246,7 +252,7 @@ addEventListener('hashchange',show);show();
 11. **結論**：原典の Conclusion の要旨。新しい情報は足さない。
 12. **考察メモ** `.note`（任意）：要約者の解釈、応用の可能性、自分の研究との関係。
 13. **引用情報** `.cite`：書誌情報（著者, 年, タイトル, 掲載先, DOI）と、参照した版（arXiv v7 など）。
-14. **用語集タブ**（用語が5語以上のとき）：`<dl>` で用語と説明。説明は1〜2文で、ほかの専門用語を使わずに書く。
+14. **用語集タブ**（用語が5語以上のとき）：用語ごとに開閉式（プルダウン）の `<details><summary>用語</summary><p>説明</p></details>` にし、最初はすべて閉じておく。一覧の上に「すべて開く」ボタンを置く。本文の `.term` リンクから飛んだときは、その用語が自動で開く。説明は1〜2文で、ほかの専門用語を使わずに書く。
 
 ルール：
 - 原典にない数字・結論を作らない。読めなかった・不明な点は「本文に記載なし」と書く。

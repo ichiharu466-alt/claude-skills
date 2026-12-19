@@ -32,7 +32,11 @@ main .band+.band{padding-top:0}
 .tabs a{flex:none;display:flex;align-items:center;min-height:48px;text-decoration:none;color:var(--sub);border-bottom:2px solid transparent;font-size:15px}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 .term{text-decoration:underline dotted var(--sub);text-underline-offset:4px;color:inherit}
-dl.gl{margin:0}dl.gl dt{font-family:var(--h);font-weight:600;margin-top:1.4em}dl.gl dd{margin:.2em 0 0}
+.gl details{border-bottom:1px solid var(--line)}.gl details:first-of-type{border-top:1px solid var(--line)}
+.gl summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;padding:10px 0;cursor:pointer;list-style:none;font-family:var(--h);font-weight:600}
+.gl summary::-webkit-details-marker{display:none}.gl summary::after{content:"＋";flex:none;color:var(--sub);font-family:var(--b);font-weight:400}
+.gl details[open] summary::after{content:"－"}.gl details p{margin:0 0 14px}
+.gl-all{font:inherit;font-size:14px;color:var(--sub);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ex{display:grid;gap:6px;font-size:15px}
 .ex div{display:grid;grid-template-columns:5em minmax(0,1fr) 4em;gap:10px;align-items:center}
 .ex i{display:block;height:10px;border-radius:5px;background:var(--line)}.ex i s{display:block;height:100%;border-radius:5px;background:var(--main)}
@@ -224,32 +228,33 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
 
 <div data-tab="glossary" hidden><section class="band"><div class="wrap text">
 <h2>用語集</h2>
-<p class="meta">要約に出てくる専門用語の説明です。</p>
-<dl class="gl">
-<dt id="g-rnn">RNN（再帰型ニューラルネットワーク）</dt><dd>文を先頭から一語ずつ順番に読み、前の単語までの情報を次へ引き継いでいくモデル。順番に処理するので速くしにくい。</dd>
-<dt id="g-lstm">LSTM</dt><dd>RNNの一種で、長い文でも前のほうの情報を忘れにくくする工夫を入れたもの。</dd>
-<dt id="g-cnn">CNN（畳み込みニューラルネットワーク）</dt><dd>近くにある数語ずつをまとめて見るモデル。遠くの単語同士を結びつけるには層を何段も重ねる必要がある。</dd>
-<dt id="g-encdec">エンコーダ・デコーダ</dt><dd>入力文を数値の表現に変換する部分（エンコーダ）と、その表現から訳文を一語ずつ作る部分（デコーダ）に分けた構成。</dd>
-<dt id="g-parallel">並列化</dt><dd>複数の計算を同時に進めること。GPUはこれが得意なので、並列化できるモデルほど速く学習できる。</dd>
-<dt id="g-attn">自己注意（self-attention）</dt><dd>文中の各単語が、同じ文のほかのすべての単語を見て、どれがどれだけ関係するかを数値（重み）で決める仕組み。</dd>
-<dt id="g-qkv">Query・Key・Value</dt><dd>自己注意で使う3種類のベクトル。Query は「何を探しているか」、Key は「自分は何についての単語か」、Value は「渡す中身」。Query と Key の近さで重みを決め、Value を混ぜ合わせる。</dd>
-<dt id="g-softmax">softmax</dt><dd>いくつかの数値を、合計が1になる0〜1の重みに変換する計算。大きい値ほど大きな重みになる。</dd>
-<dt id="g-multi">マルチヘッド注意</dt><dd>自己注意を複数組（このモデルでは8組）並べて同時に計算すること。組ごとに文法上の関係や意味の関係など、違う種類の結びつきを捉えられる。</dd>
-<dt id="g-pos">位置エンコーディング</dt><dd>自己注意だけでは単語の順番が分からないため、各単語に「何番目か」を表す数値パターン（sin・cosの波）を足しておく工夫。</dd>
-<dt id="g-adam">Adam</dt><dd>学習でモデルの数値をどれだけ動かすかを、過去の動きをもとに自動で調整する方法。広く使われている。</dd>
-<dt id="g-warmup">ウォームアップ</dt><dd>学習の最初は動かす幅（学習率）を小さくしておき、少しずつ大きくする工夫。学習の初めに不安定になるのを防ぐ。</dd>
-<dt id="g-dropout">ドロップアウト</dt><dd>学習中にモデルの一部をランダムに休ませる工夫。特定の部分に頼りすぎるのを防ぎ、過学習を減らす。</dd>
-<dt id="g-ls">ラベル平滑化</dt><dd>正解を「100%これ」ではなく「ほぼこれ」として教える工夫。モデルが自信を持ちすぎるのを防ぐ。</dd>
-<dt id="g-overfit">過学習</dt><dd>学習に使ったデータには強いが、新しいデータでは性能が落ちる状態。</dd>
-<dt id="g-bleu">BLEU</dt><dd>機械翻訳の自動評価指標。機械の訳が人の訳とどれだけ同じ語の並びを含むかを測り、0〜100で表す。高いほど良い。</dd>
-<dt id="g-ensemble">アンサンブル</dt><dd>複数のモデルを学習させ、その予測を合わせて答えを出す方法。精度は上がりやすいが、計算は何倍もかかる。</dd>
-<dt id="g-flops">FLOPs</dt><dd>計算の回数（浮動小数点演算の回数）。学習にかかった計算量の目安として使う。</dd>
-<dt id="g-param">パラメータ</dt><dd>学習によって調整されるモデル内部の数値。数が多いほどモデルが大きい。</dd>
-<dt id="g-parse">構文解析</dt><dd>文を主語・述語などの文法的なまとまりに分け、その木構造を求めるタスク。</dd>
+<p class="meta">要約に出てくる専門用語の説明です。用語を押すと説明が開きます。</p>
+<button class="gl-all" type="button" id="gl-all">すべて開く</button>
+<div class="gl">
+<details id="g-rnn"><summary>RNN（再帰型ニューラルネットワーク）</summary><p>文を先頭から一語ずつ順番に読み、前の単語までの情報を次へ引き継いでいくモデル。順番に処理するので速くしにくい。</p></details>
+<details id="g-lstm"><summary>LSTM</summary><p>RNNの一種で、長い文でも前のほうの情報を忘れにくくする工夫を入れたもの。</p></details>
+<details id="g-cnn"><summary>CNN（畳み込みニューラルネットワーク）</summary><p>近くにある数語ずつをまとめて見るモデル。遠くの単語同士を結びつけるには層を何段も重ねる必要がある。</p></details>
+<details id="g-encdec"><summary>エンコーダ・デコーダ</summary><p>入力文を数値の表現に変換する部分（エンコーダ）と、その表現から訳文を一語ずつ作る部分（デコーダ）に分けた構成。</p></details>
+<details id="g-parallel"><summary>並列化</summary><p>複数の計算を同時に進めること。GPUはこれが得意なので、並列化できるモデルほど速く学習できる。</p></details>
+<details id="g-attn"><summary>自己注意（self-attention）</summary><p>文中の各単語が、同じ文のほかのすべての単語を見て、どれがどれだけ関係するかを数値（重み）で決める仕組み。</p></details>
+<details id="g-qkv"><summary>Query・Key・Value</summary><p>自己注意で使う3種類のベクトル。Query は「何を探しているか」、Key は「自分は何についての単語か」、Value は「渡す中身」。Query と Key の近さで重みを決め、Value を混ぜ合わせる。</p></details>
+<details id="g-softmax"><summary>softmax</summary><p>いくつかの数値を、合計が1になる0〜1の重みに変換する計算。大きい値ほど大きな重みになる。</p></details>
+<details id="g-multi"><summary>マルチヘッド注意</summary><p>自己注意を複数組（このモデルでは8組）並べて同時に計算すること。組ごとに文法上の関係や意味の関係など、違う種類の結びつきを捉えられる。</p></details>
+<details id="g-pos"><summary>位置エンコーディング</summary><p>自己注意だけでは単語の順番が分からないため、各単語に「何番目か」を表す数値パターン（sin・cosの波）を足しておく工夫。</p></details>
+<details id="g-adam"><summary>Adam</summary><p>学習でモデルの数値をどれだけ動かすかを、過去の動きをもとに自動で調整する方法。広く使われている。</p></details>
+<details id="g-warmup"><summary>ウォームアップ</summary><p>学習の最初は動かす幅（学習率）を小さくしておき、少しずつ大きくする工夫。学習の初めに不安定になるのを防ぐ。</p></details>
+<details id="g-dropout"><summary>ドロップアウト</summary><p>学習中にモデルの一部をランダムに休ませる工夫。特定の部分に頼りすぎるのを防ぎ、過学習を減らす。</p></details>
+<details id="g-ls"><summary>ラベル平滑化</summary><p>正解を「100%これ」ではなく「ほぼこれ」として教える工夫。モデルが自信を持ちすぎるのを防ぐ。</p></details>
+<details id="g-overfit"><summary>過学習</summary><p>学習に使ったデータには強いが、新しいデータでは性能が落ちる状態。</p></details>
+<details id="g-bleu"><summary>BLEU</summary><p>機械翻訳の自動評価指標。機械の訳が人の訳とどれだけ同じ語の並びを含むかを測り、0〜100で表す。高いほど良い。</p></details>
+<details id="g-ensemble"><summary>アンサンブル</summary><p>複数のモデルを学習させ、その予測を合わせて答えを出す方法。精度は上がりやすいが、計算は何倍もかかる。</p></details>
+<details id="g-flops"><summary>FLOPs</summary><p>計算の回数（浮動小数点演算の回数）。学習にかかった計算量の目安として使う。</p></details>
+<details id="g-param"><summary>パラメータ</summary><p>学習によって調整されるモデル内部の数値。数が多いほどモデルが大きい。</p></details>
+<details id="g-parse"><summary>構文解析</summary><p>文を主語・述語などの文法的なまとまりに分け、その木構造を求めるタスク。</p></details>
 <dt id="g-f1">F1</dt><dd>正しく当てた割合（適合率）と取りこぼさなかった割合（再現率）をまとめた評価値。100に近いほど良い。</dd>
-<dt id="g-semi">半教師あり学習</dt><dd>人が正解を付けたデータに加えて、正解のないデータも学習に使う方法。</dd>
-<dt id="g-gpu">GPU（P100）</dt><dd>大量の計算を同時にこなせる計算用の装置。P100 はNVIDIA製の当時の機種。</dd>
-</dl>
+<details id="g-semi"><summary>半教師あり学習</summary><p>人が正解を付けたデータに加えて、正解のないデータも学習に使う方法。</p></details>
+<details id="g-gpu"><summary>GPU（P100）</summary><p>大量の計算を同時にこなせる計算用の装置。P100 はNVIDIA製の当時の機種。</p></details>
+</div>
 </div></section></div>
 
 <script>{
@@ -263,8 +268,9 @@ const show=()=>{const h=location.hash.slice(1),el=h&&document.getElementById(h),
 tab=document.querySelector(`[data-tab="${CSS.escape(h)}"]`)||el?.closest('[data-tab]')||document.querySelector('[data-tab]'),t=tab.dataset.tab;
 document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
 document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash.slice(1)===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
+if(el?.tagName==='DETAILS')el.open=true;if(el&&h!==t)el.scrollIntoView();else scrollTo(0,0)};
 addEventListener('hashchange',show);show();
+const b=document.getElementById('gl-all');b?.addEventListener('click',()=>{const d=[...document.querySelectorAll('.gl details')],o=d.some(x=>!x.open);d.forEach(x=>x.open=o);b.textContent=o?'すべて閉じる':'すべて開く'});
 }</script>
 <script>{for(const t of document.querySelectorAll("table.stack")){const h=[...t.rows[0].cells].map(c=>c.textContent);for(const r of [...t.rows].slice(1))[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||"")}}</script>
 </body></html>
