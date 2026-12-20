@@ -15,6 +15,9 @@ description: 既存のPowerPoint発表資料（ゼミ・研究発表）のスラ
 ## 準備
 - 必要なもの：`pip install python-pptx pyyaml pillow`、LibreOffice（soffice）、pdftoppm。
 - `scripts/` はこのスキルのフォルダ内。`examples/` に出典表（refs.yaml）と、全レイアウトを使った見本（aspire_sample.yaml と出力画像）がある。
+- スクリプトの最新版は GitHub の `ichiharu466-alt/claude-skills` の `skills/slide-harness/`。数式（`eq:`・`$...$`）、`approx:`、改行・推測表現の警告はそちらの版で使える。手元の `scripts/` に無ければ、そこから取ってくる。
+- **フォントの注意**：Linux（研究室のUbuntu、クラウド）にはメイリオが無く、画像は代わりの日本語フォントで描かれる。`fc-list :lang=ja` が空なら `sudo apt install fonts-ipafont-gothic` を入れる（無いと文字化けして確認できない）。メイリオは代わりのフォントより字幅が広いので、画像で箱や行がぎりぎりなら、WindowsのPowerPointでははみ出す。ぎりぎりの項目は1行分短くする。
+- 作った発表は notes（`ichiharu466-alt/notes`）の `20_スライド/<YYYY-MM>_<発表名>/` に置く。構成案は `90_templates/スライド構成.md` から作り、`facts/`・`briefs/`・`specs/` もここに置くと次回もWindowsとUbuntuの両方で使える。
 
 ## 手順
 ### 0. 全体を把握する（メイン）
@@ -45,7 +48,7 @@ python3 scripts/lint.py specs/X.yaml                      # OKになるまで直
 python3 scripts/build.py DECK specs/X.yaml -o /tmp/X.pptx --refs refs.yaml   # 最終番号が表示される
 python3 scripts/render.py /tmp/X.pptx 24-40 -o /tmp/X.png   # 区分の範囲を一覧画像で1回だけ見る
 ```
-レンダリングは最大2回。
+レンダリングは最大2回。lint の `warn`（改行で数文字だけ残る、→の連続、推測表現）は、直すか、直さない理由を返答に1行で書く。
 
 ### 4. まとめる（メイン）
 ```
@@ -53,6 +56,28 @@ python3 scripts/build.py DECK specs/*.yaml -o OUT.pptx --refs refs.yaml
 python3 scripts/render.py OUT.pptx <触った番号> -o check.png
 ```
 一覧画像を1回見て、問題のある区分の担当にだけ差し戻す。`sections.py OUT.pptx` で区分と中身が合っているかも確認する。
+一覧画像で見ること（本人に直されたことがある点）：
+- 文節や数値・単位・英単語の途中で折り返していないか（「平｜均」）。最後の行に1〜2文字だけ残っていないか。気になる1枚だけ `--cols 1` で拡大して見る。
+- 書体がメイリオ1つにそろっているか（コードと数式以外）。
+- 本文が中央に寄っていないか（中央揃えは箱の中・大きな数値・数式だけ）。
+- 流れや仕組みが矢印つきの図（flow）になっているか。
+- 数式が枠の中で中央・イタリックになっているか。
+- 強調（濃い赤）が1枚に1〜3か所で、主役に付いているか。
+
+### 5. 仕上げ（メイン）
+- 完成した pptx を `20_スライド/<発表>/` に保存し、本人に1行で場所を伝える。
+- 本人に直されたことは notes の `CLAUDE.md`「学んだこと」に1行で追記する（次回このスキルに反映する）。
+- 残っている作業（本人確認待ちの事実、発表練習など）は、保管庫直下の `ToDo.md` に `- [ ]` で書く。
+
+## 本人の好み（notes の CLAUDE.md・知見ノートから。style.md と同じ内容の要点）
+- 書体はメイリオ1つ。明朝体や欧文セリフ体を混ぜない。
+- 揃えは左。本文の塊を中央に寄せない。
+- 簡素に：色は濃い赤の強調だけ。影・グラデーション・飾りの枠を使わない。枠で囲むのは理由を言えるときだけ。
+- 流れ・パイプライン・仕組みは、文章や箇条書きでなく矢印つきの図（`layout: flow`）。
+- 数式は `eq:` で枠に入れ、枠の中で中央。記号名も変数もイタリック（Cambria Math）。文中の記号も `$c_{k,k}$` のように同じ表示。
+- 事実と推測を分ける。推測は「考察：」か `notes:`。グラフから読んだ数値は `approx: true`（概算と表示）。
+- 論文1本の区分は論文の章立ての順に並べ、書く前に目次を確かめる。
+- 専門用語は初出で短く言い換える（`sub:`）。やることは `ToDo.md` にチェックボックスで残す。
 
 ## 守ること
 - デザインとルール：`reference/style.md`。YAMLの書き方とレイアウト：`reference/spec.md`。

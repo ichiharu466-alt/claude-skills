@@ -1,0 +1,27 @@
+# 数式（eq: と $...$）とグラフ読み取り値（approx:）の見本。
+# 式は notes「生涯学習の評価指標 FWT・NBT・AUC」（LIBERO 5章）から。棒グラフの値は ASPIRE のアブレーション（approx: true は表示の見本として付けている）。
+slides:
+- slide: 1
+  message: $FWT$は新しい課題の==学びやすさ==を測る
+  sub: $FWT$＝前方転移。$c_{k,k,e}$ は課題 $k$ を $e$ エポック学んだ時点の成功率
+  eq: 'FWT_{k} = 1/11 Σ_{e} c_{k,k,e}'
+  layout: points
+  points:
+  - 学習途中の11時点（$e$＝0, 5, …, 50）の成功率を平均する
+  - 途中の成功率も含むので、==早く上手くなるほど==値が高くなる
+  - 全体の値は、各課題の $FWT_{k}$ を $k$＝1…$K$ で平均したもの
+  cite: ['LIBERO (arXiv:2306.03310) §5']
+- slide: 2
+  message: 実行エンジンだけで成功率が==4倍以上==に
+  sub: アブレーション＝要素を1つずつ足し引きして効果を測る実験
+  layout: bars
+  approx: true
+  max: 100
+  items:
+  - {label: なし, value: 14}
+  - {label: 実行エンジン, value: 62, hl: true}
+  - {label: +進化的探索, value: 72}
+  points:
+  - 細かい実行ログを返すだけで、失敗の原因をエージェントが自分で直せる
+  - 進化的探索の上乗せは10ポイントで、主な効果は実行エンジンから来ている
+  cite: ['ASPIRE (arXiv:2607.00272) アブレーション']

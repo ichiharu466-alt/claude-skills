@@ -3,7 +3,8 @@
 Style is fixed here so agents never write drawing code:
   white background, black text, thin dark-gray lines, one accent colour (dark red)
   used ONLY through ==double equals== in text; **double stars** = black bold; `code` = Consolas.
-Fonts: メイリオ for latin + east-asian.
+  $math$ = Cambria Math italic (x_{i}, x^{2} become sub/superscripts); `eq:` draws one boxed, centred formula.
+Fonts: メイリオ for latin + east-asian (one family only; Cambria Math only for maths, Consolas only for code).
 """
 import re, copy
 from pptx.util import Inches, Pt, Emu
@@ -13,7 +14,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.ns import qn
 from lxml import etree
 
-FONT, MONO = "メイリオ", "Consolas"
+FONT, MONO, MATH = "メイリオ", "Consolas", "Cambria Math"
 BLACK = RGBColor(0, 0, 0)
 GRAY = RGBColor(0x59, 0x59, 0x59)      # secondary text
 LINE = RGBColor(0x40, 0x40, 0x40)      # box / arrow lines
@@ -24,7 +25,8 @@ X0, X1 = 0.6, 12.73                    # content area (inches)
 Y_MSG, Y_BOTTOM = 1.05, 6.4             # below 6.45 = citation, then footer band
 W = X1 - X0
 
-TOKEN = re.compile(r"(==[^=]+==|\*\*[^*]+\*\*|`[^`]+`)")
+TOKEN = re.compile(r"(==[^=]+==|\*\*[^*]+\*\*|`[^`]+`|\$[^$]+\$)")
+SCRIPT = re.compile(r"([_^])(\{[^}]*\}|[A-Za-z0-9])")
 
 
 # ---------------------------------------------------------------- text helpers
@@ -41,6 +43,31 @@ def _font(run, size, bold=False, color=BLACK, mono=False):
         el.set("typeface", FONT if tag == "a:ea" else name)
 
 
+def math_runs(par, text, size, color=BLACK, bold=False):
+    """Cambria Math italic for every symbol and variable; _{..} / ^{..} become sub/superscripts."""
+    pos = 0
+    pieces = []
+    for m in SCRIPT.finditer(text):
+        pieces.append((text[pos:m.start()], 0))
+        body = m.group(2)
+        pieces.append((body[1:-1] if body.startswith("{") else body, -25000 if m.group(1) == "_" else 30000))
+        pos = m.end()
+    pieces.append((text[pos:], 0))
+    for t, base in pieces:
+        if not t:
+            continue
+        r = par.add_run(); r.text = t
+        f = r.font; f.size = Pt(size); f.italic = True; f.bold = bold; f.color.rgb = color; f.name = MATH
+        rPr = r._r.get_or_add_rPr()
+        for tag in ("a:ea", "a:cs"):
+            el = rPr.find(qn(tag))
+            if el is None:
+                el = etree.SubElement(rPr, qn(tag))
+            el.set("typeface", MATH)
+        if base:
+            rPr.set("baseline", str(base))
+
+
 def rich(par, text, size, bold=False, color=BLACK):
     """Append marked-up text to a paragraph."""
     for part in TOKEN.split(str(text)):
@@ -52,6 +79,8 @@ def rich(par, text, size, bold=False, color=BLACK):
             r = par.add_run(); r.text = part[2:-2]; _font(r, size, True, color)
         elif part.startswith("`"):
             r = par.add_run(); r.text = part[1:-1]; _font(r, size - 1, bold, color, mono=True)
+        elif part.startswith("$"):
+            math_runs(par, part[1:-1], size, color, bold)
         else:
             r = par.add_run(); r.text = part; _font(r, size, bold, color)
 
@@ -281,8 +310,12 @@ def L_bars(slide, spec, y):
         r.line.fill.background(); r.shadow.inherit = False
         textbox(slide, X0 + lw + 0.2 + bl, yy, 1.4, h, f"{it['value']}{unit}", size=18, bold=hl,
                 color=ACCENT if hl else BLACK, anchor="m")
+    yp = y + n * h
+    if spec.get("approx"):   # values read off a bar chart in the paper, not from a table
+        textbox(slide, X0 + lw + 0.15, yp, bw, 0.3, "値は論文のグラフからの読み取り値（概算）", size=12, color=GRAY)
+        yp += 0.3
     if pts:
-        textbox(slide, X0 + 0.2, y + n * h + 0.3, W - 0.4, Y_BOTTOM - y - n * h - 0.3, pts,
+        textbox(slide, X0 + 0.2, yp + 0.3, W - 0.4, Y_BOTTOM - yp - 0.3, pts,
                 size=19, bullet="・", space=8)
 
 
@@ -310,6 +343,11 @@ def build_slide(slide, spec, refs):
         textbox(slide, X0, y, W, 0.45, spec["sub"], size=16, color=GRAY)
         y += 0.5
     y += 0.25
+    if spec.get("eq"):       # one formula: thin box, centred inside the box only
+        shp = box(slide, X0, y, W, 0.85, None, None)   # full content width: no centred column
+        p = shp.text_frame.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+        math_runs(p, str(spec["eq"]).strip("$"), 26)
+        y += 1.05
     layout = spec.get("layout", "points")
     if layout == "figure":
         L_figure(slide, spec, y, kept)

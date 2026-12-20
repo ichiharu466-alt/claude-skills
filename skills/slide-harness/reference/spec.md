@@ -9,6 +9,7 @@ slides:
   layout: flow              # points | flow | rows | compare | bars | big | figure
   ...レイアウト別の項目...
   points: [...]             # 図の意味を説明する2〜4項目・各48字以内（flow/bars/figure/big/compare では2項目以上が必須）
+  eq: 'FWT = 1/K Σ_{k} c_{k,k}'  # 任意：数式ブロック（枠・中央・Cambria Mathイタリック）。message の下に入る
   notes: |                  # 任意：発表者ノート（詳細はここへ）
     ...
   cite: [3, 'NVlabs/ASPIRE .claude/skills/.../SKILL.md']  # 必須。数字は refs.yaml のキー
@@ -30,6 +31,7 @@ slides:
 - build.py が最終番号（例：aspire-why→25）を表示し、render.py にはIDのまま渡せる。
 
 - 値に `: ` や `#` や先頭の `[` `{` を含むときは `'...'` で囲む。
+- 文中の記号・変数は `$c_{k,k}$` のように `$` で囲む（Cambria Mathのイタリック、`_{}` 下付き・`^{}` 上付き）。`eq:` を使うと本文の高さが約1インチ減るので、points は3つまでにする。
 - 既存の画像を残すのは `layout: figure` と `keep_pictures: true` のときだけ。それ以外は本文を消して作り直す（タイトル帯とページ番号は残る）。
 
 ## レイアウト
@@ -39,7 +41,7 @@ slides:
 | flow | 処理・状態の流れ | `steps: [{h: 見出し, b: 説明, hl: true}]`（6個まで）、`dir: down` で縦（`who:` で左に担当）、`loop: 戻り矢印の説明`（`loop_from`/`loop_to`） |
 | rows | 条件・設定・限界の一覧（表の代わり） | `rows: [{label: 8字以内, text: 70字以内、\nで2行}]`（6行まで） |
 | compare | 変更前→変更後の対比 | `heads: [元, 後]`、`rows: [{label, before, after, note: 変化の意味}]`、`points` |
-| bars | 数値の比較 | `items: [{label, value, hl: true}]`、`unit: '%'`、`max: 100` |
+| bars | 数値の比較 | `items: [{label, value, hl: true}]`、`unit: '%'`、`max: 100`、グラフから読んだ値なら `approx: true` |
 | big | 1つの数値を見せる（左に数値、右に説明） | `big: 99%`、`caption: 条件`、`points` 2〜3 |
 | figure | 図＋説明 | `image: 絶対パス` または `keep_pictures: true`、`points`、`side: left/right` |
 
