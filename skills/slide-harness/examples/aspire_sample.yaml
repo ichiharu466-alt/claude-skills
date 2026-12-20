@@ -1,0 +1,95 @@
+slides:
+- slide: 26
+  message: タスクは3つの状態を==一方向に==進む
+  sub: 状態はディスク上のファイルの有無で自動判定される（main-agent-prompt.md「Task Lifecycle」）
+  layout: flow
+  steps:
+  - {h: pending, b: 修正コード fix_code.py がまだ無い。Coordinatorが Actor を送り出す}
+  - {h: stage1-done, b: 練習用シード51–65でデバッグ済み。監査に合格すると評価へ}
+  - {h: done, b: 評価用シード1–50を全件実行済み。以後は触らない, hl: true}
+  points:
+  - done は「評価が終わった」状態で、==成功とは限らない==（成否はシードごとに集計）
+  - 逆向きの遷移は無く、成功率80%未満のタスクは全件終了後に別フォルダでやり直す
+  - 不正な情報（シミュレータ内部の物体座標など）を使った提出は評価に進めない
+  notes: Robosuiteでは練習用101–125、評価用1–100。gen_progress.py には途中状態 stage1-running もある。
+  cite: [3, 'NVlabs/ASPIRE .claude/skills/iterative-debugging/main-agent-prompt.md, scripts/gen_progress.py']
+- slide: 30
+  message: 6つの手順を==3つの役割==で分担する
+  sub: Coordinator＝全体の管理役、Actor＝コードを直す作業役、Verifier＝第三者の確認役
+  layout: flow
+  dir: down
+  steps:
+  - {who: Coordinator, h: 初期化, b: タスク一覧をJSONにし、練習用と評価用のシードを決める}
+  - {who: Coordinator, h: タスク選択, b: 今のスキル集で解けそうなタスクを選び Actor に渡す}
+  - {who: Actor, h: 反復デバッグ, b: 実行 → 失敗の記録を読む → 修正、を練習用シードで繰り返す}
+  - {who: Coordinator, h: ホールドアウト検証, b: 練習に使っていないシード1–50で成功率を測る}
+  - {who: Verifier, h: スキル登録判定, b: Actorのコードを見ずに解き直せた提案だけを登録, hl: true}
+  - {who: Coordinator, h: 再実行, b: 成功率80%未満のタスクを最終版のスキル集で1回だけ解き直す}
+  cite: [3, 'NVlabs/ASPIRE .claude/skills/iterative-debugging/SKILL.md']
+- slide: 32
+  message: 学習の結果は==重みではなく文章==として残る
+  sub: スキル＝エージェントが次の課題で読む「コツとコード片」のMarkdownファイル
+  points:
+  - 1項目は「いつ使うか → コード → どのタスク・シードで効いたか」の3点で書く
+  - 例（grasp.md）：つかめたかは関数の戻り値ではなく、==持ち上げ後に2 cm以上上がったか==で確かめる
+  - 登録されるのは、別の検証役が提案文だけで5シード中4以上を再現できたものだけ
+  - LIBERO-90で蓄積したスキル集を使うと、未見のLIBERO-Pro Longで成功率 4.7% → ==30.5%==
+  notes: 30.5%はOpus 4.6、追加デバッグなし（論文 Table 8）。内訳は位置の摂動22.6%、タスクの摂動38.3%。
+  cite: [3, 'NVlabs/ASPIRE .claude/skills/iterative-debugging/skills/README.md, grasp.md']
+- slide: 35
+  message: 練習用と評価用で==シードを分けて==測る
+  sub: シード＝物体の初期配置などを決める乱数の番号。同じ番号なら同じ配置になる
+  layout: rows
+  rows:
+  - {label: ベンチマーク, text: "LIBERO-Pro 60課題（3スイート×摂動2種×10）\nRobosuite 7課題、BEHAVIOR-1K 家庭内タスク2つ"}
+  - {label: エージェント, text: "Claude Code ＋ Claude Opus 4.6（主結果）\nモデル比較は12モデル、実機は Codex ＋ GPT-5.5"}
+  - {label: 比較対象, text: "VLA：OpenVLA・π0・π0.5\nコード生成型：CaP-Agent0"}
+  - {label: 評価方法, text: "練習用シード51–65で改良した1課題1プログラムを\n==評価用シード1–50==で実行し成功率を測る"}
+  cite: [3]
+- slide: 36
+  message: LIBERO-Proで最良の従来手法の==4倍==の成功率
+  sub: 6条件（3スイート×2摂動）の平均成功率、Claude Opus 4.6、各課題50試行
+  layout: bars
+  max: 100
+  items:
+  - {label: OpenVLA, value: 0.0}
+  - {label: π0, value: 0.0}
+  - {label: π0.5, value: 13.0}
+  - {label: CaP-Agent0, value: 18.0}
+  - {label: ASPIRE, value: 72.0, hl: true}
+  points:
+  - 学習型のVLAは、位置や指示が変わると成功率が0–13%に下がる
+  - ASPIREは失敗の記録を読んでコードを直すため、摂動後の配置にも対応できる
+  cite: [3]
+- slide: 37
+  message: モデルが強くなると成功率は==99%==に届く
+  layout: big
+  big: 99%
+  caption: LIBERO-Pro 全80課題の平均成功率（Claude Opus 5.5、進化的探索なし）
+  points:
+  - 同じ手順でもモデルで大きく変わる：Goal・位置の摂動で 14.8%〜99.2%
+  - Opus 4.6 の主結果（72.0%）から、手法を変えずにモデルだけ更新した値
+  - 高い成功率は==商用の最先端モデルに依存==する
+  cite: [3]
+- slide: 50
+  message: 指示文を変えると==目標そのもの==が変わる
+  sub: 指示文の摂動は「言い換え（意味は同じ）」と「タスク変更（目標が変わる）」の2種類
+  layout: compare
+  heads: [元のLIBERO, 摂動後]
+  rows:
+  - {label: 言い換え, before: Put the bowl on the plate, after: '==place== the bowl on top of the plate', note: 目標は同じ（ボウルを皿の上へ）}
+  - {label: タスク変更, before: Put the bowl on the plate, after: 'Put the ==wine bottle== on the plate', note: 目標が変わる（ワインボトルを皿の上へ）}
+  points:
+  - 本実験の goal_task / spatial_task はタスク変更、goal_swap は初期位置の入れ替え
+  - 学習型のVLAはタスク変更で成功率0%（指示を読まず動作を暗記している）
+  cite: [2, 'Zxy-MLlab/LIBERO-PRO libero_ood/ood_language.yaml, ood_task.yaml']
+- slide: 56
+  message: 失敗から==再利用できるスキル==を学ぶエージェント
+  layout: figure
+  keep_pictures: true
+  points:
+  - コーディングエージェントが制御プログラムを書き、実行・診断・修正を繰り返す
+  - 構成：実行エンジン・スキルライブラリ・進化的探索の3要素
+  - 重みを更新せず、検証済みのスキル（文章）を蓄積して他の課題に転用
+  - LIBERO-Pro ==72.0%==、Robosuite 81%、BEHAVIOR-1K 88%（Opus 4.6）
+  cite: [3]
